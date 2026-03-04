@@ -1,0 +1,182 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "Uncloud",
+  "projectDescription": "A lightweight tool for deploying and managing containerized applications across a network of Docker hosts",
+  "theme": "aspen",
+  "primaryColor": "#8c8c8c",
+  "lightColor": "#202021",
+  "darkColor": "#c3c3c3",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/machines",
+              "concepts/services",
+              "concepts/networking",
+              "concepts/ingress",
+              "concepts/storage"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "guides/deploying-services",
+              "guides/docker-compose",
+              "guides/rolling-updates",
+              "guides/scaling",
+              "guides/health-checks"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "guides/machine-management",
+              "guides/dns-management",
+              "guides/caddy-proxy",
+              "guides/monitoring",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/wireguard-mesh",
+              "advanced/state-management",
+              "advanced/image-registry",
+              "advanced/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "cli/overview"
+            ]
+          },
+          {
+            "group": "Machine Commands",
+            "pages": [
+              "cli/machine/init",
+              "cli/machine/add",
+              "cli/machine/ls",
+              "cli/machine/rm",
+              "cli/machine/update"
+            ]
+          },
+          {
+            "group": "Service Commands",
+            "pages": [
+              "cli/service/run",
+              "cli/service/deploy",
+              "cli/service/ls",
+              "cli/service/scale",
+              "cli/service/logs",
+              "cli/service/exec",
+              "cli/service/stop",
+              "cli/service/start",
+              "cli/service/rm"
+            ]
+          },
+          {
+            "group": "Context Commands",
+            "pages": [
+              "cli/context/ls",
+              "cli/context/use"
+            ]
+          },
+          {
+            "group": "Volume Commands",
+            "pages": [
+              "cli/volume/create",
+              "cli/volume/ls",
+              "cli/volume/rm"
+            ]
+          },
+          {
+            "group": "DNS Commands",
+            "pages": [
+              "cli/dns/reserve",
+              "cli/dns/release",
+              "cli/dns/show"
+            ]
+          },
+          {
+            "group": "Other Commands",
+            "pages": [
+              "cli/build",
+              "cli/images",
+              "cli/ps"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Compose Reference",
+        "groups": [
+          {
+            "group": "Compose File",
+            "pages": [
+              "compose/overview",
+              "compose/services",
+              "compose/volumes",
+              "compose/configs",
+              "compose/deploy",
+              "compose/support-matrix"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Decentralized cluster architecture with no control plane",
+    "Automatic WireGuard mesh networking with NAT traversal",
+    "Docker Compose support for familiar deployment workflows",
+    "Zero-downtime rolling updates and deployments",
+    "Built-in Caddy reverse proxy with automatic HTTPS",
+    "Managed DNS with *.uncld.dev domains",
+    "Cross-machine service discovery and load balancing",
+    "Persistent storage with Docker volumes",
+    "Remote cluster management via SSH",
+    "Multi-region and hybrid cloud support"
+  ],
+  "publicApiSurface": [
+    "uc machine init",
+    "uc machine add",
+    "uc machine ls",
+    "uc machine rm",
+    "uc run",
+    "uc deploy",
+    "uc service ls",
+    "uc service scale",
+    "uc service logs",
+    "uc service exec",
+    "uc service rm",
+    "uc volume create",
+    "uc volume ls",
+    "uc dns reserve",
+    "uc dns release",
+    "uc build",
+    "uc images",
+    "uc ps",
+    "uc context ls",
+    "uc context use"
+  ]
+}
