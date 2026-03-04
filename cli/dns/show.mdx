@@ -1,0 +1,69 @@
+---
+title: uc dns show
+description: Show the cluster domain name
+---
+
+Display the cluster domain name that's currently reserved in Uncloud DNS.
+
+## Usage
+
+```bash
+uc dns show
+```
+
+## Examples
+
+### Show the cluster domain
+
+```bash
+uc dns show
+```
+
+Output:
+
+```
+abc123.uncld.dev
+```
+
+### Use in scripts
+
+```bash
+DOMAIN=$(uc dns show)
+echo "Cluster domain: $DOMAIN"
+```
+
+## No Domain Reserved
+
+If you don't have a domain reserved:
+
+```bash
+uc dns show
+```
+
+Output:
+
+```
+Error: no domain reserved
+```
+
+Reserve one:
+
+```bash
+uc dns reserve
+```
+
+## Service URLs
+
+Once you know your domain, you can construct service URLs:
+
+```bash
+DOMAIN=$(uc dns show)
+echo "Web service: https://web.$DOMAIN"
+echo "API service: https://api.$DOMAIN"
+```
+
+## Related Commands
+
+- [`uc dns reserve`](/cli/dns/reserve) - Reserve a cluster domain
+- [`uc dns release`](/cli/dns/release) - Release the domain
+- [`uc service ls`](/cli/service/ls) - List services with their endpoints

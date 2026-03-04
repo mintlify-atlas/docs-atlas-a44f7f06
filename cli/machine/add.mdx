@@ -1,0 +1,129 @@
+---
+title: uc machine add
+description: Add a remote machine to an existing Uncloud cluster
+---
+
+Add a new machine to an existing Uncloud cluster. The machine will join the cluster's WireGuard mesh network and become available for scheduling service containers.
+
+## Usage
+
+```bash
+uc machine add [USER@]HOST[:PORT] [flags]
+```
+
+## Connection Methods
+
+You can connect to the remote machine using different schemas:
+
+- `ssh://user@host` - Use built-in SSH library (default, no prefix required)
+- `ssh+cli://user@host` - Use system SSH command (supports ProxyJump, SSH config)
+
+## Flags
+
+<ParamField path="-n, --name" type="string">
+  Assign a name to the machine. If not specified, a name will be generated.
+</ParamField>
+
+<ParamField path="--no-caddy">
+  Don't deploy Caddy reverse proxy service to the machine.
+</ParamField>
+
+<ParamField path="--no-install">
+  Skip installation of Docker, Uncloud daemon, and dependencies on the machine. Assumes they're already installed and running.
+</ParamField>
+
+<ParamField path="--public-ip" type="string" default="auto">
+  Public IP address of the machine for ingress configuration.
+  
+  - `auto` - Automatic detection
+  - `none` or blank - Disable ingress on this machine
+  - IP address - Specify an explicit IP
+</ParamField>
+
+<ParamField path="-i, --ssh-key" type="string">
+  Path to SSH private key for remote login (if not already added to SSH agent).
+  
+  Default: `~/.ssh/id_rsa`
+</ParamField>
+
+<ParamField path="--version" type="string" default="latest">
+  Version of the Uncloud daemon to install on the machine.
+</ParamField>
+
+<ParamField path="-y, --yes">
+  Auto-confirm prompts (for example, resetting an already initialized machine). Should be explicitly set when running non-interactively, like in CI/CD pipelines.
+  
+  Can also be set with the `UNCLOUD_AUTO_CONFIRM` environment variable.
+</ParamField>
+
+## Examples
+
+### Add a machine to the cluster
+
+```bash
+uc machine add root@203.0.113.20
+```
+
+### Add a machine with a custom name
+
+```bash
+uc machine add root@203.0.113.20 -n worker1
+```
+
+### Add a machine without Caddy
+
+Useful if you only want to run backend services on this machine:
+
+```bash
+uc machine add root@203.0.113.20 --no-caddy
+```
+
+### Add a machine using system SSH
+
+This is useful when you need to use SSH config features:
+
+```bash
+uc machine add ssh+cli://root@203.0.113.20
+```
+
+### Add a machine with no public IP
+
+For machines that won't serve public traffic:
+
+```bash
+uc machine add root@10.0.0.5 --public-ip none
+```
+
+## What Happens When Adding a Machine
+
+1. **SSH Connection** - Connects to the remote machine via SSH
+2. **Installation** - Installs Docker and the Uncloud daemon (unless `--no-install` is used)
+3. **Cluster Join** - Joins the machine to the existing cluster
+4. **WireGuard Setup** - Configures WireGuard mesh networking with other machines
+5. **Caddy Deployment** - Deploys Caddy if the service already exists (unless `--no-caddy` is used)
+6. **DNS Update** - Updates DNS records to include the new machine's public IP
+
+## Output
+
+```
+Installing Uncloud on root@203.0.113.20...
+✓ Installed Docker
+✓ Installed Uncloud daemon
+✓ Started Uncloud daemon
+
+Machine joined the cluster.
+
+caddy deployment plan:
++ Create container on machine worker1
+
+Deploying service caddy (replicated mode)
+✓ caddy deployment complete
+
+Updated DNS records for abc123.uncld.dev
+```
+
+## Related Commands
+
+- [`uc machine init`](/cli/machine/init) - Initialize a new cluster
+- [`uc machine ls`](/cli/machine/ls) - List machines in the cluster
+- [`uc machine rm`](/cli/machine/rm) - Remove a machine from the cluster

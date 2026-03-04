@@ -1,0 +1,333 @@
+---
+title: Support Matrix
+description: Docker Compose feature support in Uncloud
+---
+
+Uncloud supports a subset of the Docker Compose specification with some Uncloud-specific extensions. This page shows which features are supported.
+
+## Legend
+
+- ✅ **Supported** - Feature works as documented
+- ⚠️ **Limited** - Partial support or with restrictions
+- ❌ **Not supported** - Feature is not available
+
+## Services
+
+| Feature             | Status | Notes                                                                             |
+|---------------------|--------|-----------------------------------------------------------------------------------|
+| `build`             | ✅      | Build context and Dockerfile                                                      |
+| `cap_add`           | ✅      | Add Linux capabilities                                                            |
+| `cap_drop`          | ✅      | Drop Linux capabilities                                                           |
+| `command`           | ✅      | Override container command                                                        |
+| `configs`           | ✅      | File-based and inline configs                                                     |
+| `cpus`              | ✅      | CPU limit (shorthand for `deploy.resources.limits.cpus`)                          |
+| `depends_on`        | ⚠️      | Services deployed in order, but conditions not checked                            |
+| `devices`           | ✅      | Device mappings                                                                   |
+| `dns`               | ❌      | Use built-in service discovery                                                    |
+| `dns_search`        | ❌      | Use built-in service discovery                                                    |
+| `entrypoint`        | ✅      | Override container entrypoint                                                     |
+| `env_file`          | ✅      | Load environment variables from file                                              |
+| `environment`       | ✅      | Environment variables                                                             |
+| `gpus`              | ✅      | GPU device access                                                                 |
+| `healthcheck`       | ✅      | Health check configuration                                                        |
+| `image`             | ✅      | Container image specification                                                     |
+| `init`              | ✅      | Run init process in container                                                     |
+| `labels`            | ❌      | Not supported                                                                     |
+| `links`             | ❌      | Use service names for communication                                               |
+| `logging`           | ✅      | Defaults to `local` driver                                                        |
+| `mem_limit`         | ✅      | Memory limit (shorthand for `deploy.resources.limits.memory`)                     |
+| `mem_reservation`   | ✅      | Memory reservation (shorthand for `deploy.resources.reservations.memory`)         |
+| `mem_swappiness`    | ❌      | Not supported                                                                     |
+| `memswap_limit`     | ❌      | Not supported                                                                     |
+| `networks`          | ❌      | All containers share cluster network                                              |
+| `ports`             | ⚠️      | Standard `ports` limited to `mode: host`, use `x-ports` for HTTP/HTTPS            |
+| `privileged`        | ✅      | Run containers in privileged mode                                                 |
+| `pull_policy`       | ✅      | Supports `always`, `missing`, `never`                                             |
+| `scale`             | ✅      | Number of replicas (shorthand for `deploy.replicas`)                              |
+| `secrets`           | ❌      | Use configs or environment variables instead                                      |
+| `security_opt`      | ❌      | Not supported                                                                     |
+| `stop_grace_period` | ✅      | Time to wait after SIGTERM before SIGKILL                                         |
+| `storage_opt`       | ❌      | Not supported                                                                     |
+| `sysctls`           | ✅      | Namespaced kernel parameters                                                      |
+| `ulimits`           | ✅      | User limits (nofile, nproc, etc.)                                                 |
+| `user`              | ✅      | Set container user                                                                |
+| `volumes`           | ✅      | Named volumes, bind mounts, tmpfs                                                 |
+
+## Deploy
+
+| Feature            | Status | Notes                                                                             |
+|--------------------|--------|-----------------------------------------------------------------------------------|
+| `mode`             | ✅      | `global` or `replicated`                                                          |
+| `replicas`         | ✅      | Number of container replicas                                                      |
+| `placement`        | ❌      | Use `x-machines` extension instead                                                |
+| `resources`        | ⚠️      | CPU and memory limits/reservations, device reservations                           |
+| `restart_policy`   | ❌      | Defaults to `unless-stopped`                                                      |
+| `rollback_config`  | ❌      | Not yet implemented                                                               |
+| `update_config`    | ⚠️      | Supports `order` and `monitor`                                                    |
+| `labels`           | ❌      | Not supported                                                                     |
+
+## Resources
+
+| Feature                        | Status | Notes                                                      |
+|--------------------------------|--------|------------------------------------------------------------||
+| `resources.limits.cpus`        | ✅      | CPU core limit                                             |
+| `resources.limits.memory`      | ✅      | Memory limit                                               |
+| `resources.reservations.memory`| ✅      | Memory reservation (guaranteed)                            |
+| `resources.reservations.devices`| ✅     | GPU and device reservations                                |
+
+## Volumes
+
+| Feature         | Status | Notes                                                      |
+|-----------------|--------|------------------------------------------------------------||
+| Named volumes   | ✅      | Docker volumes with `local` driver                         |
+| Bind mounts     | ✅      | Host path binding                                          |
+| Tmpfs mounts    | ✅      | In-memory filesystems                                      |
+| Volume labels   | ✅      | Custom metadata labels                                     |
+| External volumes| ✅      | Must exist before deployment                               |
+| Volume drivers  | ⚠️      | Only `local` driver supported                              |
+
+## Configs
+
+| Feature           | Status | Notes                                                      |
+|-------------------|--------|------------------------------------------------------------||
+| File-based configs| ✅      | Read config from file                                      |
+| Inline configs    | ✅      | Define config content in compose.yaml                      |
+| External configs  | ❌      | Not supported                                              |
+| Short syntax      | ❌      | Must use long syntax                                       |
+| `uid`/`gid`       | ✅      | Set config file ownership                                  |
+| `mode`            | ✅      | Set config file permissions                                |
+
+## Uncloud extensions
+
+| Extension    | Status | Purpose                                                    |
+|--------------|--------|------------------------------------------------------------||
+| `x-ports`    | ✅      | Publish HTTP/HTTPS via Caddy or TCP/UDP via host mode      |
+| `x-caddy`    | ✅      | Custom Caddy reverse proxy configuration                   |
+| `x-machines` | ✅      | Machine placement constraints                              |
+
+## x-ports
+
+Publish service ports via Caddy reverse proxy or bind directly to host:
+
+```yaml
+services:
+  web:
+    image: nginx
+    x-ports:
+      # HTTPS via Caddy with automatic TLS
+      - example.com:80/https
+      
+      # HTTP via Caddy
+      - 8080:80/http
+      
+      # TCP port bound to host
+      - 5432:5432/tcp@host
+      
+      # UDP port bound to host IP
+      - 192.168.1.10:53:53/udp@host
+```
+
+Format:
+- Ingress mode (HTTP/HTTPS): `[hostname:][published_port:]container_port/protocol`
+- Host mode (TCP/UDP): `[host_ip:]host_port:container_port/protocol@host`
+
+Supported protocols:
+- Ingress: `http`, `https`
+- Host: `tcp`, `udp`
+
+<Note>
+When you specify a hostname with HTTPS, Uncloud automatically obtains a TLS certificate via Let's Encrypt.
+</Note>
+
+References: `pkg/api/port.go`, `website/docs/8-compose-file-reference/1-support-matrix.md:82-94`
+
+## x-caddy
+
+Custom Caddy configuration for advanced reverse proxy features:
+
+```yaml
+services:
+  app:
+    image: myapp
+    x-caddy: |
+      app.example.com {
+        reverse_proxy {{ upstreams 8080 }}
+        
+        # Path-based routing
+        handle /api/* {
+          reverse_proxy {{ upstreams 8081 }}
+        }
+        
+        # Static file serving
+        handle /static/* {
+          root * /var/www
+          file_server
+        }
+      }
+```
+
+The `{{ upstreams PORT }}` template expands to all container IPs and the specified port.
+
+<Note>
+`x-caddy` and `x-ports` with ingress mode are mutually exclusive. Use one or the other, not both.
+</Note>
+
+References: `website/docs/8-compose-file-reference/1-support-matrix.md:96-111`
+
+## x-machines
+
+Constrain which machines can run your service:
+
+```yaml
+services:
+  # Single machine
+  db:
+    image: postgres:16
+    x-machines: db-server
+    deploy:
+      replicas: 1
+
+  # Multiple machines
+  gpu-worker:
+    image: ml-worker
+    x-machines:
+      - gpu-machine-1
+      - gpu-machine-2
+    deploy:
+      replicas: 4  # Spread across both machines
+```
+
+You can specify machine names or IDs. When deploying multiple replicas, Uncloud automatically distributes them across the specified machines.
+
+<Note>
+If you specify a machine that doesn't exist, Uncloud ignores it and uses only the existing machines.
+</Note>
+
+References: `website/docs/8-compose-file-reference/1-support-matrix.md:112-127`
+
+## Not yet supported
+
+These features are not currently supported but may be added in the future:
+
+- **Secrets** - Use configs with restrictive permissions or environment variables
+- **Custom networks** - All services share the cluster network
+- **Depends_on conditions** - Only startup order is respected
+- **Rollback configuration** - Manual rollback required
+- **Network storage drivers** - Only local volumes supported
+- **Labels** - Not used in Uncloud
+- **DNS settings** - Built-in service discovery handles this
+
+## Complete example
+
+Here's a compose.yaml using many supported features:
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    x-ports:
+      - myapp.example.com:80/https
+      - 8080:80/http
+    volumes:
+      - web-content:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    configs:
+      - source: ssl-params
+        target: /etc/nginx/ssl-params.conf
+        mode: 0644
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      mode: replicated
+      replicas: 3
+      update_config:
+        order: start-first
+        monitor: 30s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          memory: 128M
+
+  api:
+    build: ./api
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgres://db:5432/myapp
+    env_file:
+      - .env.production
+    volumes:
+      - api-logs:/var/log/api
+    user: "1000:1000"
+    x-machines:
+      - api-server-1
+      - api-server-2
+    deploy:
+      replicas: 4
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+  db:
+    image: postgres:16
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=secret
+    x-machines: db-server
+    stop_grace_period: 60s
+    deploy:
+      replicas: 1
+      update_config:
+        order: stop-first
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
+
+  ml-worker:
+    image: tensorflow/tensorflow:latest-gpu
+    gpus: all
+    x-machines:
+      - gpu-machine
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 8G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  monitoring:
+    image: prom/node-exporter
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    cap_add:
+      - SYS_TIME
+    deploy:
+      mode: global  # One per machine
+
+volumes:
+  web-content:
+    labels:
+      app: myapp
+  api-logs:
+  db-data:
+    driver: local
+
+configs:
+  ssl-params:
+    file: ./configs/ssl-params.conf
+```
+
+References: `pkg/client/compose/testdata/compose-full-spec.yaml`

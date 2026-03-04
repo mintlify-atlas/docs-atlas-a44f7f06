@@ -1,80 +1,290 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with Uncloud in minutes. Initialize a cluster, deploy your first service, and scale across multiple machines.
 ---
 
-## Get started in three steps
+This quickstart guide walks you through creating your first Uncloud cluster and deploying a simple web application. You'll learn the core concepts and commands needed to manage containerized applications across multiple machines.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, you'll need:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- A Linux server (cloud VM or bare metal) with SSH access and sudo privileges
+- Ubuntu, Debian, or any systemd-based Linux distribution
+- AMD64 (x86_64) or ARM64 (aarch64) architecture
+- Your local machine (macOS, Linux, or Windows with WSL)
 
-### Step 2: Deploy your changes
+<Note>
+Uncloud installs Docker automatically during machine initialization if it's not already present.
+</Note>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Install the CLI
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Install Uncloud CLI">
+    Install the `uc` command-line tool on your local machine.
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    **Using Homebrew (macOS/Linux):**
+    ```bash
+    brew install psviderski/tap/uncloud
+    ```
 
-### Step 3: Go live
+    **Using curl (macOS/Linux):**
+    ```bash
+    curl -fsS https://get.uncloud.run/install.sh | sh
+    ```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    The install script downloads the latest binary and creates a convenient `uc` shortcut.
+  </Step>
+
+  <Step title="Verify installation">
+    Confirm the CLI is installed correctly:
+    ```bash
+    uc --version
+    ```
+  </Step>
+</Steps>
+
+See the [installation guide](/installation) for more installation methods.
+
+## Initialize your first machine
+
+<Steps>
+  <Step title="Initialize the cluster">
+    Initialize your first machine and create a new cluster. Replace `root@your-server-ip` with your server's SSH connection string:
+
+    ```bash
+    uc machine init root@your-server-ip
+    ```
+
+    This command will:
+    - SSH into your server
+    - Install Docker (if not already installed)
+    - Install the `uncloudd` daemon and Corrosion database
+    - Set up WireGuard networking
+    - Deploy Caddy reverse proxy for HTTPS
+    - Reserve a cluster domain like `xuw3xd.cluster.uncloud.run`
+
+    <Tip>
+    You can specify a custom machine name with `--name`:
+    ```bash
+    uc machine init --name my-server root@192.168.1.100
+    ```
+    </Tip>
+  </Step>
+
+  <Step title="Wait for initialization">
+    The initialization process takes 1-2 minutes. You'll see progress messages as each step completes:
+
+    ```
+    ✓ Docker installed successfully.
+    ✓ Linux user and group 'uncloud' created.
+    ✓ uncloudd binary installed: /usr/local/bin/uncloudd
+    ✓ Uncloud machine daemon started.
+    ✓ Uncloud installed on the machine successfully! 🎉
+    ```
+  </Step>
+
+  <Step title="Verify the machine">
+    List machines in your cluster:
+    ```bash
+    uc machine ls
+    ```
+
+    You should see your machine in the "Up" state with its WireGuard network address.
+  </Step>
+</Steps>
+
+## Deploy your first service
+
+Now that you have a working cluster, let's deploy a simple web application.
+
+<Steps>
+  <Step title="Deploy from a Docker image">
+    Deploy a container from a Docker image and expose it with HTTPS:
+
+    ```bash
+    uc run -p app.example.com:8000/https nginx:alpine
+    ```
+
+    This command:
+    - Pulls the `nginx:alpine` image
+    - Starts a container on your machine
+    - Exposes container port 8000 as HTTPS on `app.example.com`
+    - Automatically configures Caddy for TLS termination
+
+    Replace `app.example.com` with a domain you own.
+  </Step>
+
+  <Step title="Configure DNS">
+    Create a DNS A record in your DNS provider (Cloudflare, Namecheap, etc.) that points `app.example.com` to your server's public IP address.
+
+    Allow a few minutes for DNS propagation, then visit `https://app.example.com` in your browser.
+  </Step>
+
+  <Step title="View running services">
+    List all services in your cluster:
+    ```bash
+    uc ls
+    ```
+
+    You'll see your service name, image, scale, and endpoints.
+  </Step>
+</Steps>
+
+<Tip>
+Don't have a custom domain? Uncloud provides free `*.cluster.uncloud.run` subdomains for testing. Check the output of `uc machine init` for your cluster domain.
+</Tip>
+
+## Add a second machine
+
+Scale your cluster by adding another machine.
+
+<Steps>
+  <Step title="Add the machine">
+    Add a second server to your cluster:
+
+    ```bash
+    uc machine add --name second-server root@second-server-ip
+    ```
+
+    The new machine will:
+    - Get provisioned with Uncloud
+    - Establish a WireGuard tunnel to your first machine
+    - Sync the cluster state via Corrosion
+    - Start running Caddy for load balancing
+  </Step>
+
+  <Step title="Verify both machines">
+    List machines again:
+    ```bash
+    uc machine ls
+    ```
+
+    You should see both machines with their WireGuard network addresses and public IPs.
+  </Step>
+
+  <Step title="Scale your service">
+    Scale your existing service to run on both machines:
+
+    ```bash
+    uc scale nginx-alpine 2
+    ```
+
+    Containers will be distributed across your machines automatically. Traffic will load balance between them.
+  </Step>
+</Steps>
+
+## Deploy with Docker Compose
+
+For more complex applications, use Docker Compose format.
+
+<Steps>
+  <Step title="Create a compose.yaml file">
+    Create a `compose.yaml` file with your service definition:
+
+    ```yaml
+    services:
+      web:
+        image: nginx:alpine
+        environment:
+          APP_ENV: production
+        x-ports:
+          - myapp.example.com:80/https
+        deploy:
+          replicas: 2
+
+      api:
+        image: node:20-alpine
+        command: node server.js
+        environment:
+          DATABASE_URL: postgres://db.internal:5432
+        deploy:
+          replicas: 3
+    ```
+
+    The `x-ports` field defines public HTTPS endpoints. The `deploy.replicas` field sets the number of containers.
+  </Step>
+
+  <Step title="Deploy the stack">
+    Deploy all services from the compose file:
+
+    ```bash
+    uc deploy
+    ```
+
+    Uncloud will:
+    - Parse your compose file
+    - Schedule containers across available machines
+    - Set up service discovery (services can reach each other by name)
+    - Configure Caddy for public endpoints
+    - Perform rolling updates to avoid downtime
+  </Step>
+
+  <Step title="View service logs">
+    Stream logs from your services:
+
+    ```bash
+    uc logs web
+    ```
+
+    Logs from all replicas are merged and timestamped.
+  </Step>
+</Steps>
+
+<Note>
+Services can communicate with each other using internal DNS names like `api.internal` or `db.internal`. No need to configure networking manually.
+</Note>
+
+## Clean up
+
+When you're done experimenting, clean up your resources.
+
+<Steps>
+  <Step title="Remove services">
+    Remove a service by name:
+    ```bash
+    uc rm web
+    uc rm api
+    ```
+  </Step>
+
+  <Step title="Remove machines">
+    Remove machines from the cluster:
+    ```bash
+    uc machine rm second-server
+    ```
+  </Step>
+
+  <Step title="Uninstall Uncloud">
+    If you want to fully uninstall Uncloud from a machine, SSH into it and run:
+    ```bash
+    uncloud-uninstall
+    ```
+
+    This removes all Uncloud components but leaves Docker installed.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you've deployed your first application, explore more features:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Docker Compose" icon="docker" href="/guides/docker-compose">
+    Learn about Compose file format and extensions
+  </Card>
+  <Card title="Persistent storage" icon="database" href="/concepts/storage">
+    Run stateful services with volumes
+  </Card>
+  <Card title="Service discovery" icon="network-wired" href="/concepts/services">
+    Connect services using internal DNS
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/cli/overview">
+    Explore all available commands
+  </Card>
 </CardGroup>
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<Warning>
+Uncloud is currently in active development and is **not ready for production use**. Features may change significantly between releases.
+</Warning>

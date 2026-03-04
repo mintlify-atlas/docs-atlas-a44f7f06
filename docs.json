@@ -1,122 +1,167 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Uncloud",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#8c8c8c",
+    "light": "#202021",
+    "dark": "#c3c3c3"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/80d210d2-61ad-490e-b1f1-eda9a5750285.png",
+  "logo": {
+    "light": "https://media.brand.dev/80d210d2-61ad-490e-b1f1-eda9a5750285.png",
+    "dark": "https://media.brand.dev/80d210d2-61ad-490e-b1f1-eda9a5750285.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/psviderski/uncloud"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/psviderski/uncloud",
+      "discord": "https://discord.gg/eR35KQJhPu",
+      "x": "https://x.com/psviderski"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
               "quickstart",
-              "development"
+              "installation"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/architecture",
+              "concepts/machines",
+              "concepts/services",
+              "concepts/networking",
+              "concepts/ingress",
+              "concepts/storage"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Deployment",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/deploying-services",
+              "guides/docker-compose",
+              "guides/rolling-updates",
+              "guides/scaling",
+              "guides/health-checks"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Operations",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "guides/machine-management",
+              "guides/dns-management",
+              "guides/caddy-proxy",
+              "guides/monitoring",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/wireguard-mesh",
+              "advanced/state-management",
+              "advanced/image-registry",
+              "advanced/security"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "CLI Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Overview",
             "pages": [
-              "api-reference/introduction"
+              "cli/overview"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Machine Commands",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "cli/machine/init",
+              "cli/machine/add",
+              "cli/machine/ls",
+              "cli/machine/rm",
+              "cli/machine/update"
+            ]
+          },
+          {
+            "group": "Service Commands",
+            "pages": [
+              "cli/service/run",
+              "cli/service/deploy",
+              "cli/service/ls",
+              "cli/service/scale",
+              "cli/service/logs",
+              "cli/service/exec",
+              "cli/service/stop",
+              "cli/service/start",
+              "cli/service/rm"
+            ]
+          },
+          {
+            "group": "Context Commands",
+            "pages": [
+              "cli/context/ls",
+              "cli/context/use"
+            ]
+          },
+          {
+            "group": "Volume Commands",
+            "pages": [
+              "cli/volume/create",
+              "cli/volume/ls",
+              "cli/volume/rm"
+            ]
+          },
+          {
+            "group": "DNS Commands",
+            "pages": [
+              "cli/dns/reserve",
+              "cli/dns/release",
+              "cli/dns/show"
+            ]
+          },
+          {
+            "group": "Other Commands",
+            "pages": [
+              "cli/build",
+              "cli/images",
+              "cli/ps"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Compose Reference",
+        "groups": [
+          {
+            "group": "Compose File",
+            "pages": [
+              "compose/overview",
+              "compose/services",
+              "compose/volumes",
+              "compose/configs",
+              "compose/deploy",
+              "compose/support-matrix"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

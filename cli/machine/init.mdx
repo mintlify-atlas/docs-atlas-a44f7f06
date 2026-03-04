@@ -1,0 +1,146 @@
+---
+title: uc machine init
+description: Initialize a new Uncloud cluster with a remote machine
+---
+
+Initialize a new cluster by setting up a remote machine as the first member. This command creates a new context in your Uncloud config to manage the cluster.
+
+## Usage
+
+```bash
+uc machine init [schema://]USER@HOST[:PORT] [flags]
+```
+
+## Connection Methods
+
+You can connect to the remote machine using different schemas:
+
+- `ssh://user@host` - Use built-in SSH library (default, no prefix required)
+- `ssh+cli://user@host` - Use system SSH command (supports ProxyJump, SSH config)
+
+## Flags
+
+<ParamField path="-c, --context" type="string" default="default">
+  Name of the new context to be created in the Uncloud config to manage the cluster.
+</ParamField>
+
+<ParamField path="--dns-endpoint" type="string" default="https://dns.uncloud.run/v1">
+  API endpoint for the Uncloud DNS service.
+</ParamField>
+
+<ParamField path="-n, --name" type="string">
+  Assign a name to the machine. If not specified, a name will be generated.
+</ParamField>
+
+<ParamField path="--network" type="string" default="10.210.0.0/16">
+  IPv4 network CIDR to use for machines and services.
+</ParamField>
+
+<ParamField path="--no-caddy">
+  Don't deploy Caddy reverse proxy service to the machine. You can deploy it later with `uc caddy deploy`.
+</ParamField>
+
+<ParamField path="--no-dns">
+  Don't reserve a cluster domain in Uncloud DNS. You can reserve it later with `uc dns reserve`.
+</ParamField>
+
+<ParamField path="--no-install">
+  Skip installation of Docker, Uncloud daemon, and dependencies on the machine. Assumes they're already installed and running.
+</ParamField>
+
+<ParamField path="--public-ip" type="string" default="auto">
+  Public IP address of the machine for ingress configuration.
+  
+  - `auto` - Automatic detection
+  - `none` or blank - Disable ingress on this machine
+  - IP address - Specify an explicit IP
+</ParamField>
+
+<ParamField path="-i, --ssh-key" type="string">
+  Path to SSH private key for remote login (if not already added to SSH agent).
+  
+  Default: `~/.ssh/id_rsa`
+</ParamField>
+
+<ParamField path="--version" type="string" default="latest">
+  Version of the Uncloud daemon to install on the machine.
+</ParamField>
+
+<ParamField path="-y, --yes">
+  Auto-confirm prompts (for example, resetting an already initialized machine). Should be explicitly set when running non-interactively, like in CI/CD pipelines.
+  
+  Can also be set with the `UNCLOUD_AUTO_CONFIRM` environment variable.
+</ParamField>
+
+## Examples
+
+### Initialize a cluster with default settings
+
+```bash
+uc machine init root@203.0.113.10
+```
+
+### Initialize with a custom context and machine name
+
+```bash
+uc machine init root@203.0.113.10 -c prod -n vps1
+```
+
+### Initialize with a non-root user and custom SSH settings
+
+```bash
+uc machine init ubuntu@203.0.113.10:2222 -i ~/.ssh/mykey
+```
+
+### Initialize without Caddy and DNS
+
+You can deploy Caddy with `uc caddy deploy` and reserve a domain with `uc dns reserve` later:
+
+```bash
+uc machine init root@203.0.113.10 --no-caddy --no-dns
+```
+
+### Initialize using system SSH with ProxyJump
+
+This is useful when you need to use SSH config features like ProxyJump:
+
+```bash
+uc machine init ssh+cli://root@203.0.113.10
+```
+
+## What Happens During Initialization
+
+1. **SSH Connection** - Connects to the remote machine via SSH
+2. **Installation** - Installs Docker and the Uncloud daemon (unless `--no-install` is used)
+3. **Cluster Setup** - Initializes the cluster on the machine
+4. **Config Update** - Creates a new context in `~/.config/uncloud/config.yaml`
+5. **DNS Setup** - Reserves a `*.uncld.dev` domain (unless `--no-dns` is used)
+6. **Caddy Deployment** - Deploys the Caddy reverse proxy (unless `--no-caddy` is used)
+7. **DNS Records** - Updates DNS records to point to the machine's public IP
+
+## Output
+
+```
+Installing Uncloud on root@203.0.113.10...
+✓ Installed Docker
+✓ Installed Uncloud daemon
+✓ Started Uncloud daemon
+
+Cluster initialized successfully!
+Context 'default' created in /home/user/.config/uncloud/config.yaml
+
+Cluster is ready.
+
+Reserved cluster domain: abc123.uncld.dev
+
+Deploying service caddy
+✓ caddy deployment complete
+
+Updated DNS records for abc123.uncld.dev
+```
+
+## Related Commands
+
+- [`uc machine add`](/cli/machine/add) - Add more machines to the cluster
+- [`uc machine ls`](/cli/machine/ls) - List machines in the cluster
+- [`uc dns reserve`](/cli/dns/reserve) - Reserve a cluster domain

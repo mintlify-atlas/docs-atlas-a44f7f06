@@ -1,0 +1,158 @@
+---
+title: CLI Reference
+description: Complete reference for the Uncloud CLI (uc)
+---
+
+The Uncloud CLI (`uc`) is the main tool for managing your cluster. It lets you deploy services, manage machines, and control your infrastructure from the command line.
+
+## Installation
+
+Download and install the latest version of the Uncloud CLI:
+
+```bash
+curl -fsSL https://uncloud.run/install.sh | sh
+```
+
+## Command Structure
+
+All Uncloud commands follow this pattern:
+
+```bash
+uc [global-flags] COMMAND [flags] [arguments]
+```
+
+## Global Flags
+
+These flags work with any command:
+
+<ParamField path="--connect" type="string">
+  Connect to a remote cluster machine without using the config file.
+  
+  Supported formats:
+  - `ssh://user@host[:port]` - Use built-in SSH library (default)
+  - `ssh+cli://user@host[:port]` - Use system SSH command (supports ProxyJump)
+  - `tcp://host:port` - Direct TCP connection
+  - `unix:///path/to/uncloud.sock` - Unix socket connection
+  
+  Can also be set with the `UNCLOUD_CONNECT` environment variable.
+</ParamField>
+
+<ParamField path="--uncloud-config" type="string" default="~/.config/uncloud/config.yaml">
+  Path to the Uncloud configuration file.
+  
+  Can also be set with the `UNCLOUD_CONFIG` environment variable.
+</ParamField>
+
+<ParamField path="-c, --context" type="string">
+  Name of the cluster context to use. Defaults to the current context.
+  
+  Can also be set with the `UNCLOUD_CONTEXT` environment variable.
+</ParamField>
+
+<ParamField path="--version">
+  Print the version of the Uncloud CLI.
+</ParamField>
+
+<ParamField path="--help">
+  Show help for any command.
+</ParamField>
+
+## Command Groups
+
+### Service Management
+
+Deploy and manage containerized services:
+
+- [`uc run`](/cli/service/run) - Run a service from an image
+- [`uc deploy`](/cli/service/deploy) - Deploy services from a Compose file
+- [`uc service ls`](/cli/service/ls) - List services
+- [`uc service scale`](/cli/service/scale) - Scale a service
+- [`uc service logs`](/cli/service/logs) - View service logs
+- [`uc service exec`](/cli/service/exec) - Execute commands in containers
+- [`uc service start`](/cli/service/start) - Start stopped services
+- [`uc service stop`](/cli/service/stop) - Stop running services
+- [`uc service rm`](/cli/service/rm) - Remove services
+
+### Machine Management
+
+Manage cluster machines:
+
+- [`uc machine init`](/cli/machine/init) - Initialize a new cluster
+- [`uc machine add`](/cli/machine/add) - Add a machine to the cluster
+- [`uc machine ls`](/cli/machine/ls) - List machines
+- [`uc machine update`](/cli/machine/update) - Update machine configuration
+- [`uc machine rm`](/cli/machine/rm) - Remove a machine
+
+### Context Management
+
+Switch between clusters:
+
+- [`uc context ls`](/cli/context/ls) - List available contexts
+- [`uc context use`](/cli/context/use) - Switch to a different context
+
+### Volume Management
+
+Manage persistent data volumes:
+
+- [`uc volume create`](/cli/volume/create) - Create a volume
+- [`uc volume ls`](/cli/volume/ls) - List volumes
+- [`uc volume rm`](/cli/volume/rm) - Remove volumes
+
+### DNS Management
+
+Manage cluster domain names:
+
+- [`uc dns reserve`](/cli/dns/reserve) - Reserve a cluster domain
+- [`uc dns show`](/cli/dns/show) - Show the cluster domain
+- [`uc dns release`](/cli/dns/release) - Release the cluster domain
+
+### Other Commands
+
+- [`uc build`](/cli/build) - Build service images from Compose files
+- [`uc images`](/cli/images) - List images on cluster machines
+- [`uc ps`](/cli/ps) - List all service containers
+
+## Getting Help
+
+You can get help for any command by adding `--help`:
+
+```bash
+uc --help
+uc machine --help
+uc run --help
+```
+
+## Examples
+
+### Initialize a new cluster
+
+```bash
+uc machine init root@203.0.113.10
+```
+
+### Deploy a service
+
+```bash
+uc run nginx:latest -p 80/https
+```
+
+### Deploy from a Compose file
+
+```bash
+uc deploy
+```
+
+### View logs from all services
+
+```bash
+uc logs -f
+```
+
+## Environment Variables
+
+The CLI respects these environment variables:
+
+- `UNCLOUD_CONNECT` - Default connection string
+- `UNCLOUD_CONFIG` - Path to config file
+- `UNCLOUD_CONTEXT` - Default context name
+- `UNCLOUD_AUTO_CONFIRM` - Auto-confirm prompts (set to `true` for CI/CD)

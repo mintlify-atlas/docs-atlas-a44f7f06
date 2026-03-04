@@ -1,0 +1,429 @@
+---
+title: 'Ingress'
+description: 'Expose services to the internet with automatic HTTPS and custom domains'
+icon: 'globe'
+---
+
+## Caddy Reverse Proxy
+
+Uncloud uses [Caddy](https://caddyserver.com/) as a reverse proxy to expose your services to the internet. Caddy automatically handles TLS certificate provisioning, renewal, and HTTPS redirection.
+
+### How It Works
+
+When you initialize a cluster or add a machine, Uncloud:
+
+1. Deploys Caddy in [global mode](/concepts/services#global-mode) across all machines
+2. Configures Caddy to watch cluster state for services with published ports
+3. Automatically provisions TLS certificates for exposed domains
+4. Routes incoming HTTP/HTTPS traffic to backend containers
+
+<Note>
+Caddy runs as a container on each machine, making every machine capable of handling ingress traffic.
+</Note>
+
+## Publishing Services
+
+You can expose services using the `-p/--publish` flag or in your compose file.
+
+### Using the CLI
+
+```bash
+# Publish container port 8000 as HTTPS on a custom domain
+uc run -p myapp.example.com:8000/https myimage:latest
+
+# Use HTTP instead (not recommended for production)
+uc run -p myapp.example.com:8000/http myimage:latest
+
+# Publish on a specific load balancer port
+uc run -p myapp.example.com:8080:8000/https myimage:latest
+```
+
+### Using Docker Compose
+
+```yaml
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "myapp.example.com:80/https"
+```
+
+This exposes port 80 from the container as HTTPS on `myapp.example.com`.
+
+<Info>
+If you don't specify a protocol, Uncloud defaults to HTTPS for security.
+</Info>
+
+## Automatic HTTPS with Let's Encrypt
+
+Caddy automatically obtains and renews TLS certificates from Let's Encrypt for all exposed domains.
+
+### Certificate Provisioning
+
+When you publish a service with a custom domain:
+
+1. Caddy detects the new service and domain from cluster state
+2. Initiates ACME challenge with Let's Encrypt
+3. Obtains TLS certificate (usually takes a few seconds)
+4. Configures HTTPS listener with the certificate
+5. Automatically redirects HTTP to HTTPS
+
+<Note>
+For the ACME challenge to succeed, your domain must resolve to your machine's public IP via DNS A records.
+</Note>
+
+### Certificate Renewal
+
+Caddy automatically renews certificates:
+
+- Certificates are checked daily
+- Renewal begins 30 days before expiration
+- Renewal is fully automatic, no manual intervention needed
+- Zero downtime during renewal
+
+### Certificate Storage
+
+Certificates are stored in:
+
+- Local storage on each machine running Caddy
+- Caddy container volume at `/data/caddy`
+
+<Warning>
+If you remove and recreate the Caddy container, it will need to re-obtain certificates. This is usually fast but may hit Let's Encrypt rate limits if done repeatedly.
+</Warning>
+
+## Managed DNS with uncld.dev
+
+Uncloud provides free managed DNS for quick deployments without configuring your own DNS.
+
+### Cluster Domain
+
+When you initialize a cluster, Uncloud reserves a unique subdomain:
+
+```bash
+$ uc machine init root@your-server
+...
+Reserved cluster domain: xuw3xd.uncld.dev
+```
+
+All services in your cluster can use this domain:
+
+```bash
+# Services automatically get *.cluster-id.uncld.dev
+uc run -p api.xuw3xd.uncld.dev:8000/https myapp:latest
+```
+
+### Automatic DNS Updates
+
+Uncloud automatically manages DNS records:
+
+- When machines running Caddy come online, their IPs are added to DNS
+- When machines go offline, their IPs are removed
+- DNS updates propagate within seconds
+- A records point to all internet-reachable machines running Caddy
+
+<Info>
+Managed DNS uses round-robin DNS for simple load distribution across multiple machines.
+</Info>
+
+### Service Subdomain
+
+You can publish services without specifying the full domain:
+
+```bash
+# Short form - uses cluster domain automatically
+uc run -p api:8000/https myapp:latest
+# Creates: api.xuw3xd.uncld.dev
+```
+
+## Custom Domains
+
+To use your own domain, add DNS records pointing to your machines.
+
+### DNS Configuration
+
+1. **Get your machine IPs:**
+
+```bash
+uc machine ls
+# Note the PUBLIC IP column
+```
+
+2. **Create DNS A records** in your DNS provider:
+
+```
+myapp.example.com.  A  203.0.113.10
+myapp.example.com.  A  198.51.100.20
+```
+
+Add one A record for each machine running Caddy.
+
+3. **Deploy your service:**
+
+```bash
+uc run -p myapp.example.com:8000/https myimage:latest
+```
+
+4. **Wait for DNS propagation** (typically 1-5 minutes)
+
+5. **Access your service** at `https://myapp.example.com`
+
+<Note>
+Caddy will automatically obtain a Let's Encrypt certificate for your custom domain.
+</Note>
+
+### Wildcard Domains
+
+You can use wildcard DNS with custom domains:
+
+1. Create a wildcard A record:
+
+```
+*.apps.example.com.  A  203.0.113.10
+```
+
+2. Publish services with subdomains:
+
+```bash
+uc run -p api.apps.example.com:8000/https api:latest
+uc run -p web.apps.example.com:3000/https web:latest
+```
+
+Both services will get HTTPS certificates automatically.
+
+## Load Balancing
+
+Caddy automatically load balances across service replicas.
+
+### How Load Balancing Works
+
+```yaml
+services:
+  api:
+    image: myapp/api
+    deploy:
+      replicas: 3
+    ports:
+      - "api.example.com:8000/https"
+```
+
+With this configuration:
+
+1. Three containers start across available machines
+2. Caddy discovers all container IPs via DNS (`api.internal`)
+3. Incoming requests are distributed across all three containers
+4. Health checks automatically remove unhealthy containers from rotation
+
+### Load Balancing Strategy
+
+Caddy uses round-robin load balancing by default:
+
+- Each request goes to the next container in rotation
+- Simple and fair distribution
+- No sticky sessions or IP-based affinity
+
+<Info>
+For more advanced load balancing strategies, you can use Caddy's custom configuration.
+</Info>
+
+## Health Checks
+
+Caddy integrates with Docker health checks to avoid sending traffic to unhealthy containers.
+
+### Configure Health Checks
+
+```yaml
+services:
+  api:
+    image: myapp/api
+    ports:
+      - "api.example.com:8000/https"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+```
+
+Caddy will:
+
+- Monitor container health status
+- Automatically remove unhealthy containers from load balancing
+- Restore containers when they become healthy again
+
+<Note>
+Health checks are configured at the Docker level, not in Caddy. Caddy reads the health status from cluster state.
+</Note>
+
+## Multiple Machines and High Availability
+
+Since Caddy runs in global mode, every machine can handle ingress traffic.
+
+### DNS-Based Failover
+
+With multiple A records:
+
+```
+api.example.com.  A  203.0.113.10
+api.example.com.  A  198.51.100.20
+```
+
+Clients will:
+
+- Try the first IP
+- Automatically failover to second IP if first is unreachable
+- This provides basic high availability
+
+### Geographic Distribution
+
+Spread machines across regions:
+
+```bash
+uc machine add --name us-west root@198.51.100.10
+uc machine add --name eu-central root@203.0.113.20
+uc machine add --name asia-pacific root@192.0.2.30
+```
+
+All machines can serve requests, providing:
+
+- Lower latency for users worldwide
+- Better fault tolerance
+- Continued operation if a region goes down
+
+<Info>
+Uncloud's managed DNS automatically updates records to only include reachable machines.
+</Info>
+
+## Advanced Caddy Configuration
+
+For advanced use cases, you can provide custom Caddy configuration.
+
+### Custom Caddyfile
+
+```yaml
+services:
+  web:
+    image: nginx:latest
+    labels:
+      uncloud.caddy: |
+        myapp.example.com {
+          reverse_proxy web.internal:80
+          encode gzip
+          header {
+            X-Frame-Options "SAMEORIGIN"
+            X-Content-Type-Options "nosniff"
+          }
+        }
+```
+
+This gives you full control over Caddy's behavior for the service.
+
+<Warning>
+Custom Caddy configuration is an advanced feature. Make sure you understand Caddyfile syntax before using it.
+</Warning>
+
+## Publishing Non-HTTP Services
+
+Caddy is designed for HTTP/HTTPS traffic. For TCP/UDP services, use host mode ports:
+
+```yaml
+services:
+  database:
+    image: postgres:15
+    ports:
+      - "5432:5432/tcp@host"
+```
+
+This publishes port 5432 directly on the host, bypassing Caddy.
+
+See the [Compose Services](/compose/services) documentation for more details on host mode ports.
+
+## Viewing Endpoints
+
+List all exposed service endpoints:
+
+```bash
+uc ls
+```
+
+Output shows:
+
+- Service name
+- Exposed URLs (both custom domains and cluster domains)
+- Backend container ports
+
+```
+NAME       MODE         CONTAINERS  IMAGES           ENDPOINTS
+api-3f2a   replicated   2/2         myapp/api:v1.2   • https://api.example.com → :8000
+                                                     • https://api.xuw3xd.uncld.dev → :8000
+```
+
+## Troubleshooting
+
+### Certificate Errors
+
+If HTTPS isn't working:
+
+1. **Check DNS resolution:**
+
+```bash
+dig myapp.example.com
+# Should return your machine's public IP
+```
+
+2. **Check Caddy logs:**
+
+```bash
+uc logs caddy
+```
+
+Look for ACME errors or certificate provisioning failures.
+
+3. **Verify port 443 is accessible:**
+
+```bash
+nc -zv your-machine-ip 443
+```
+
+### Connection Refused
+
+If you get "connection refused":
+
+1. Verify service is running: `uc ls`
+2. Check container is healthy: `uc ps service-name`
+3. Test internal connectivity: `curl http://service.internal:port` from another container
+4. Check Caddy configuration: `uc logs caddy`
+
+### SSL Certificate Rate Limits
+
+Let's Encrypt has rate limits:
+
+- 50 certificates per domain per week
+- 5 duplicate certificates per week
+
+If you hit limits:
+
+- Wait for the rate limit window to reset
+- Use [Let's Encrypt staging environment](https://letsencrypt.org/docs/staging-environment/) for testing
+- Avoid repeatedly deleting and recreating services with the same domain
+
+<Warning>
+Be careful with repeated deployments during testing to avoid hitting Let's Encrypt rate limits. Use staging endpoints or the cluster domain for testing.
+</Warning>
+
+## Further Reading
+
+<CardGroup cols={2}>
+  <Card title="Services" icon="docker" href="/concepts/services">
+    Learn about service deployment and scaling
+  </Card>
+  <Card title="Networking" icon="network-wired" href="/concepts/networking">
+    Understand how traffic routes to containers
+  </Card>
+  <Card title="DNS Management" icon="globe" href="/guides/dns-management">
+    Step-by-step guide to using your own domains
+  </Card>
+  <Card title="Caddy Documentation" icon="book" href="https://caddyserver.com/docs/">
+    Official Caddy documentation for advanced features
+  </Card>
+</CardGroup>

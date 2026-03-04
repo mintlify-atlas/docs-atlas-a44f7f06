@@ -1,0 +1,284 @@
+---
+title: Installation
+description: Install the Uncloud CLI on macOS, Linux, or Windows. Multiple installation methods available including Homebrew, curl script, and manual download.
+---
+
+Install the Uncloud command-line utility to manage your machines and deploy apps using `uc` commands. You will run `uc` locally on your development machine, so choose the appropriate installation method for your operating system.
+
+<Note>
+The Uncloud CLI is a local tool. It doesn't need to be installed on your servers. The `uc machine init` command will automatically install the necessary components (`uncloudd` daemon) on your remote machines.
+</Note>
+
+## macOS
+
+### Homebrew (recommended)
+
+If you have [Homebrew](https://brew.sh/) package manager installed, this is the recommended installation method:
+
+```bash
+brew install psviderski/tap/uncloud
+```
+
+This installs both the `uncloud` binary and creates a convenient `uc` shortcut.
+
+**To upgrade to the latest version:**
+
+```bash
+brew upgrade uncloud
+```
+
+### Install script
+
+For a quick automated installation without Homebrew:
+
+```bash
+curl -fsS https://get.uncloud.run/install.sh | sh
+```
+
+The script will:
+- Detect your macOS architecture (Apple Silicon or Intel)
+- Download the appropriate latest binary from [GitHub releases](https://github.com/psviderski/uncloud/releases)
+- Install it to `/usr/local/bin/uncloud` using `sudo` (you may need to enter your password)
+- Create a shortcut `uc` in `/usr/local/bin` for convenience
+
+<Tip>
+Don't like `curl | sh`? You can download and review the install script first:
+
+```bash
+curl -fsSO https://get.uncloud.run/install.sh
+cat install.sh
+sh install.sh
+```
+</Tip>
+
+### Manual download
+
+Download the binary directly from GitHub releases:
+
+<Tabs>
+  <Tab title="Apple Silicon (M1/M2/M3)">
+    ```bash
+    curl -L https://github.com/psviderski/uncloud/releases/latest/download/uncloud_macos_arm64.tar.gz | tar xz
+    sudo mv uncloud /usr/local/bin/
+    sudo ln -s /usr/local/bin/uncloud /usr/local/bin/uc
+    ```
+  </Tab>
+  <Tab title="Intel">
+    ```bash
+    curl -L https://github.com/psviderski/uncloud/releases/latest/download/uncloud_macos_amd64.tar.gz | tar xz
+    sudo mv uncloud /usr/local/bin/
+    sudo ln -s /usr/local/bin/uncloud /usr/local/bin/uc
+    ```
+  </Tab>
+</Tabs>
+
+## Linux
+
+### Install script (recommended)
+
+The easiest way to install on Linux:
+
+```bash
+curl -fsS https://get.uncloud.run/install.sh | sh
+```
+
+The script will:
+- Auto-detect your Linux architecture (AMD64 or ARM64)
+- Download the latest binary
+- Install to `/usr/local/bin/uncloud`
+- Create the `uc` shortcut
+- Verify the installation with checksum validation
+
+### Homebrew
+
+If you have Homebrew installed on Linux:
+
+```bash
+brew install psviderski/tap/uncloud
+```
+
+### Manual download
+
+<Tabs>
+  <Tab title="AMD 64-bit">
+    ```bash
+    curl -L https://github.com/psviderski/uncloud/releases/latest/download/uncloud_linux_amd64.tar.gz | tar xz
+    sudo mv uncloud /usr/local/bin/
+    sudo ln -s /usr/local/bin/uncloud /usr/local/bin/uc
+    ```
+  </Tab>
+  <Tab title="ARM 64-bit">
+    ```bash
+    curl -L https://github.com/psviderski/uncloud/releases/latest/download/uncloud_linux_arm64.tar.gz | tar xz
+    sudo mv uncloud /usr/local/bin/
+    sudo ln -s /usr/local/bin/uncloud /usr/local/bin/uc
+    ```
+  </Tab>
+</Tabs>
+
+### Debian/Ubuntu package
+
+On Debian-based systems, you can install from an unofficial repository maintained by [@dariogriffo](https://github.com/dariogriffo):
+
+```bash
+curl -sS https://debian.griffo.io/EA0F721D231FDD3A0A17B9AC7808B4DD62C41256.asc | sudo gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/debian.griffo.io.gpg
+echo "deb https://debian.griffo.io/apt $(lsb_release -sc 2>/dev/null) main" | sudo tee /etc/apt/sources.list.d/debian.griffo.io.list
+sudo apt update
+sudo apt install -y uncloud
+```
+
+Alternatively, download `.deb` packages directly from the [repository releases](https://github.com/dariogriffo/uncloud-debian/releases).
+
+## Windows
+
+Windows is not natively supported yet, but you can install and run `uc` in a [WSL](https://learn.microsoft.com/en-us/windows/wsl/) (Windows Subsystem for Linux) terminal.
+
+<Steps>
+  <Step title="Enable WSL">
+    If you haven't already, install WSL:
+    ```powershell
+    wsl --install
+    ```
+  </Step>
+  
+  <Step title="Install in WSL">
+    Open your WSL terminal (Ubuntu) and follow the Linux installation instructions:
+    ```bash
+    curl -fsS https://get.uncloud.run/install.sh | sh
+    ```
+  </Step>
+</Steps>
+
+## Install from source
+
+If you have Go 1.21 or later installed, you can build from source:
+
+```bash
+go install github.com/psviderski/uncloud/cmd/uncloud@latest
+```
+
+The binary will be installed to `$GOPATH/bin/uncloud`. Make sure `$GOPATH/bin` is in your `PATH`.
+
+To create the `uc` shortcut:
+
+```bash
+ln -s $(which uncloud) $(dirname $(which uncloud))/uc
+```
+
+<Warning>
+Building from source installs the latest development version, which may be unstable. Use a released version for normal use.
+</Warning>
+
+## Custom installation directory
+
+By default, the install script places binaries in `/usr/local/bin`. You can customize this:
+
+```bash
+INSTALL_DIR=$HOME/.local/bin curl -fsS https://get.uncloud.run/install.sh | sh
+```
+
+Make sure your custom directory is in your system's `PATH`.
+
+## Verify installation
+
+After installation, verify that the `uc` command works:
+
+```bash
+uc --version
+```
+
+You should see output like:
+
+```
+uncloud version v0.x.x
+```
+
+## Update Uncloud
+
+The update process depends on your installation method:
+
+**Homebrew:**
+```bash
+brew upgrade uncloud
+```
+
+**Install script or manual download:**
+
+Re-run the installation command to download and install the latest version:
+```bash
+curl -fsS https://get.uncloud.run/install.sh | sh
+```
+
+**From source:**
+```bash
+go install github.com/psviderski/uncloud/cmd/uncloud@latest
+```
+
+## Uninstall
+
+To remove the Uncloud CLI from your local machine:
+
+**Homebrew:**
+```bash
+brew uninstall uncloud
+```
+
+**Manual installation:**
+```bash
+sudo rm /usr/local/bin/uncloud /usr/local/bin/uc
+```
+
+**Remove cluster configuration (optional):**
+
+This removes saved cluster credentials and context:
+```bash
+rm -rf ~/.config/uncloud
+```
+
+<Note>
+Uninstalling the CLI from your local machine doesn't affect Uncloud components running on your servers. To remove Uncloud from a machine, SSH into it and run `uncloud-uninstall`.
+</Note>
+
+## Troubleshooting
+
+### Command not found
+
+If you get `command not found: uc` after installation:
+
+1. Check that `/usr/local/bin` is in your PATH:
+   ```bash
+   echo $PATH
+   ```
+
+2. If not, add it to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
+   ```bash
+   export PATH="/usr/local/bin:$PATH"
+   ```
+
+3. Reload your shell:
+   ```bash
+   source ~/.bashrc  # or ~/.zshrc
+   ```
+
+### Permission denied
+
+If you get permission errors when running the install script, make sure you're using `sudo` or the script is using `sudo` internally. The script needs to write to `/usr/local/bin`.
+
+### Checksum verification failed
+
+If checksum verification fails during installation:
+
+1. Try downloading again (might be a network issue)
+2. Check the [GitHub releases page](https://github.com/psviderski/uncloud/releases/latest) for known issues
+3. Manually download and verify the checksums
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Deploy your first app in minutes
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/cli/overview">
+    Explore all available commands
+  </Card>
+</CardGroup>

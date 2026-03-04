@@ -1,0 +1,269 @@
+---
+title: uc build
+description: Build service images from a Docker Compose file
+---
+
+Build container images for services defined in a Docker Compose file using your local Docker. Built images can optionally be pushed to cluster machines or external registries.
+
+## Usage
+
+```bash
+uc build [FLAGS] [SERVICE...]
+```
+
+## Arguments
+
+<ParamField path="SERVICE" type="string[]">
+  Names of specific services to build. If not specified, all services with a `build` section are built.
+</ParamField>
+
+## Flags
+
+<ParamField path="--build-arg" type="string[]">
+  Set a build-time variable for services. Used in Dockerfiles that declare the variable with ARG. Can be specified multiple times.
+  
+  Format: `--build-arg VAR=VALUE`
+</ParamField>
+
+<ParamField path="--check">
+  Check the build configuration for services without building them.
+</ParamField>
+
+<ParamField path="--deps">
+  Also build services declared as dependencies of the selected services.
+</ParamField>
+
+<ParamField path="-f, --file" type="string[]">
+  One or more Compose files to build. Default: `compose.yaml`
+</ParamField>
+
+<ParamField path="-m, --machine" type="string[]">
+  Machine names or IDs to push the built images to (requires `--push`). Can be specified multiple times or as a comma-separated list. Default is all machines or x-machines specified in the Compose file.
+</ParamField>
+
+<ParamField path="--no-cache">
+  Do not use cache when building images.
+</ParamField>
+
+<ParamField path="-p, --profile" type="string[]">
+  One or more Compose profiles to enable.
+</ParamField>
+
+<ParamField path="--pull">
+  Always attempt to pull newer versions of base images before building.
+</ParamField>
+
+<ParamField path="--push">
+  Upload the built images to cluster machines after building. Use `--machine` to specify which machines. Default is all machines.
+</ParamField>
+
+<ParamField path="--push-registry">
+  Upload the built images to external registries (for example, Docker Hub) after building.
+</ParamField>
+
+## Examples
+
+### Build all services
+
+```bash
+uc build
+```
+
+### Build specific services
+
+```bash
+uc build web api
+```
+
+### Build and push to cluster
+
+Push to all machines:
+
+```bash
+uc build --push
+```
+
+Push to specific machines:
+
+```bash
+uc build --push -m machine1,machine2
+```
+
+### Build and push to external registry
+
+```bash
+uc build --push-registry
+```
+
+### Build with build arguments
+
+```bash
+uc build --build-arg NODE_VERSION=20 --build-arg ENV=production
+```
+
+### Build without cache
+
+```bash
+uc build --no-cache
+```
+
+### Build with newer base images
+
+```bash
+uc build --pull
+```
+
+### Build with dependencies
+
+Build service and its dependencies:
+
+```bash
+uc build web --deps
+```
+
+### Check build configuration
+
+Verify Dockerfiles without building:
+
+```bash
+uc build --check
+```
+
+## Compose File Example
+
+A service with a build configuration:
+
+```yaml
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: 20
+    image: myapp-web:latest
+```
+
+Build this service:
+
+```bash
+uc build web
+```
+
+## Build Arguments
+
+Pass build arguments to Dockerfiles:
+
+**Dockerfile:**
+
+```dockerfile
+ARG NODE_VERSION=18
+FROM node:${NODE_VERSION}
+```
+
+**Build command:**
+
+```bash
+uc build --build-arg NODE_VERSION=20
+```
+
+## Pushing Images
+
+### Push to Cluster
+
+After building, push images to cluster machines:
+
+```bash
+uc build --push
+```
+
+This is useful before deploying:
+
+```bash
+uc build --push
+uc deploy
+```
+
+### Push to Specific Machines
+
+Push only to machines that will run the service:
+
+```bash
+uc build --push -m web-server,api-server
+```
+
+### Push to External Registry
+
+Push to Docker Hub or other registries:
+
+```bash
+uc build --push-registry
+```
+
+Make sure you're logged in:
+
+```bash
+docker login
+uc build --push-registry
+```
+
+## Build vs Deploy
+
+- **`uc build`** - Only builds images
+- **`uc deploy`** - Builds images AND deploys services
+
+Use `uc build` when you want to build without deploying:
+
+```bash
+uc build  # Build and test locally
+# Test the images...
+uc deploy # Deploy when ready
+```
+
+Use `uc deploy` for the full workflow:
+
+```bash
+uc deploy  # Builds and deploys in one command
+```
+
+## Build Output
+
+```
+Building services
+[+] Building 12.3s
+ => [web] building web
+ => [api] building api
+✓ Built image myapp-web:latest for service web
+✓ Built image myapp-api:latest for service api
+```
+
+With `--push`:
+
+```
+Building services
+✓ Built image myapp-web:latest for service web
+
+Pushing image myapp-web:latest to cluster
+✓ Pushed to machine vps1
+✓ Pushed to machine vps2
+```
+
+## No Services to Build
+
+If no services have a `build` section:
+
+```bash
+uc build
+```
+
+Output:
+
+```
+No services to build.
+```
+
+## Related Commands
+
+- [`uc deploy`](/cli/service/deploy) - Build and deploy in one command
+- [`uc images`](/cli/images) - List images on cluster machines
+- [`uc run`](/cli/service/run) - Run a service from a pre-built image

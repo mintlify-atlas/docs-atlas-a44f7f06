@@ -1,0 +1,115 @@
+---
+title: uc context use
+description: Switch to a different cluster context
+---
+
+Switch to a different cluster context, changing which cluster your commands interact with.
+
+## Usage
+
+```bash
+uc context use [CONTEXT]
+```
+
+## Arguments
+
+<ParamField path="CONTEXT" type="string">
+  Name of the context to switch to. If not provided, you'll be shown a list to choose from.
+</ParamField>
+
+## Examples
+
+### Switch to a specific context
+
+```bash
+uc context use production
+```
+
+Output:
+
+```
+Current cluster context is now 'production'.
+```
+
+### Choose from a list
+
+If you don't specify a context name:
+
+```bash
+uc context use
+```
+
+You'll see an interactive selection:
+
+```
+Select a cluster context
+> default (current)
+  production
+  staging
+```
+
+Use arrow keys to select and press Enter.
+
+## How It Works
+
+Changing the context updates `~/.config/uncloud/config.yaml` to set the current context. All subsequent commands will interact with the selected cluster.
+
+## Current Context
+
+Check which context is currently active:
+
+```bash
+uc context ls
+```
+
+The current context has a ✓ in the CURRENT column.
+
+## Override Context
+
+You can override the current context for a single command using the `--context` flag:
+
+```bash
+uc --context production service ls
+```
+
+This doesn't change your default context.
+
+## Use Cases
+
+### Switch Between Environments
+
+Develop on staging, deploy to production:
+
+```bash
+uc context use staging
+uc deploy
+
+uc context use production
+uc deploy
+```
+
+### Manage Multiple Clusters
+
+Switch between different customer clusters:
+
+```bash
+uc context use customer-a
+uc machine ls
+
+uc context use customer-b
+uc machine ls
+```
+
+### Avoid Mistakes
+
+Always verify which context you're using before running destructive commands:
+
+```bash
+uc context ls
+uc service rm database  # Make sure you're in the right context!
+```
+
+## Related Commands
+
+- [`uc context ls`](/cli/context/ls) - List available contexts
+- [`uc machine init`](/cli/machine/init) - Initialize a new cluster (creates a new context)

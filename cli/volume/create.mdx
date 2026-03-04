@@ -1,0 +1,170 @@
+---
+title: uc volume create
+description: Create a volume on a specific machine
+---
+
+Create a named volume on a specific machine in the cluster. Volumes provide persistent storage for service containers.
+
+## Usage
+
+```bash
+uc volume create VOLUME_NAME [flags]
+```
+
+## Arguments
+
+<ParamField path="VOLUME_NAME" type="string" required>
+  Name of the volume to create. Must follow Docker naming conventions (only `a-z`, `A-Z`, `0-9`, `-`, `_`, `.`).
+</ParamField>
+
+## Flags
+
+<ParamField path="-d, --driver" type="string" default="local">
+  Volume driver to use. Default is `local`.
+</ParamField>
+
+<ParamField path="-o, --opt" type="string[]">
+  Driver specific options in the form of `key=value` pairs. Can be specified multiple times.
+</ParamField>
+
+<ParamField path="-l, --label" type="string[]">
+  Labels to assign to the volume in the form of `key=value` pairs. Can be specified multiple times.
+</ParamField>
+
+<ParamField path="-m, --machine" type="string">
+  Name or ID of the machine to create the volume on. If not specified and there are multiple machines, you'll be prompted to select one.
+</ParamField>
+
+## Examples
+
+### Create a simple volume
+
+If you have one machine, this creates the volume on that machine:
+
+```bash
+uc volume create postgres-data
+```
+
+If you have multiple machines, you'll be prompted:
+
+```
+Select a machine to create the volume on (or specify with --machine flag)
+> vps1
+  vps2
+  vps3
+```
+
+### Create a volume on a specific machine
+
+```bash
+uc volume create postgres-data -m vps1
+```
+
+### Create a volume with labels
+
+```bash
+uc volume create app-data -l environment=production -l team=backend
+```
+
+### Create a volume with driver options
+
+For advanced storage configurations:
+
+```bash
+uc volume create app-data -o type=nfs -o device=nfs-server:/path
+```
+
+## Output
+
+```
+Volume 'postgres-data' created on machine 'vps1'.
+```
+
+## Volume Drivers
+
+### Local Driver (default)
+
+Stores data in a directory on the machine's filesystem:
+
+```bash
+uc volume create mydata -d local
+```
+
+### Other Drivers
+
+You can use other Docker volume drivers if they're installed on the machine:
+
+```bash
+uc volume create mydata -d nfs
+```
+
+## Machine Selection
+
+Volumes are created on a specific machine and can only be used by containers on that machine. When you mount a volume in a service:
+
+```bash
+uc run postgres:16 -v postgres-data:/var/lib/postgresql/data
+```
+
+Containers will be scheduled only on machines where the `postgres-data` volume exists.
+
+## Use Cases
+
+### Database Storage
+
+Create a volume for database data:
+
+```bash
+uc volume create postgres-data -m db-machine
+uc run postgres:16 -v postgres-data:/var/lib/postgresql/data
+```
+
+### Application Data
+
+Create a volume for uploaded files:
+
+```bash
+uc volume create uploads -m vps1
+uc run myapp:latest -v uploads:/app/uploads
+```
+
+### Shared Configuration
+
+Create a volume for configuration files:
+
+```bash
+uc volume create config -m vps1
+uc run nginx:latest -v config:/etc/nginx/conf.d:ro
+```
+
+## Important Notes
+
+### Machine-Specific
+
+Volumes are tied to a specific machine. If that machine goes down, services using the volume cannot run on other machines.
+
+For high availability, consider:
+- Using replicated databases across multiple machines
+- Network-attached storage (NFS, cloud storage)
+- Backing up volumes regularly
+
+### Naming Constraints
+
+Volume names must follow Docker naming rules:
+
+```bash
+# Valid
+uc volume create my-data
+uc volume create app_uploads
+uc volume create db.backup
+
+# Invalid
+uc volume create my data  # No spaces
+uc volume create app@data # No special characters (except -, _, .)
+```
+
+## Related Commands
+
+- [`uc volume ls`](/cli/volume/ls) - List volumes
+- [`uc volume rm`](/cli/volume/rm) - Remove volumes
+- [`uc run`](/cli/service/run) - Run a service with volumes
